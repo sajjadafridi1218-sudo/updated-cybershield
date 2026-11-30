@@ -1,0 +1,14 @@
+# Runtime dependencies, exact versions that the test suite and audit were run against (SR-16). Re-run pip-audit when changing.
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.54.0
+sqlalchemy==2.0.58
+pydantic==2.14.3
+argon2-cffi==23.1.0
+pyotp==2.9.0
+websockets==13.1
+reportlab==5.0.1
+cryptography==50.0.2
+psycopg==3.3.9
+psycopg-binary==3.3.9
+alembic==1.20.1

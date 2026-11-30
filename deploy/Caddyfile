@@ -1,0 +1,7 @@
+# TLS termination in front of the application (SR-06). Caddy obtains certificates automatically for a public name,
+# or uses its internal CA for "localhost". Restrict administrative access to a VPN or management network at the firewall (SRS 7.9).
+{$SITE_ADDRESS:localhost} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:8000
+}

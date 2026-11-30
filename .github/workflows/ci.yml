@@ -1,0 +1,33 @@
+# Written but NOT run in the development sandbox. Mirrors what was run by hand: tests on PostgreSQL, SAST, dependency audit, UI build.
+name: ci
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: cs, POSTGRES_PASSWORD: ci_only_password, POSTGRES_DB: cs}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U cs" --health-interval 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql+psycopg://cs:ci_only_password@localhost/cs
+    defaults: {run: {working-directory: backend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q --cov=app          # all tests, on PostgreSQL
+      - run: bandit -q -r app                        # SAST; any finding fails the build
+      - run: pip-audit -r requirements-dev.txt       # known-vulnerable dependencies block the release (SR-16)
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: frontend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm ci
+      - run: npm audit --omit=dev
+      - run: npm run build

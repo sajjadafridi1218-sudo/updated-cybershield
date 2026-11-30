@@ -1,0 +1,8 @@
+-r requirements.txt
+# Test and security tooling. playwright is only needed for scripts/screenshots*.py and scripts/verify_ui.py
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.27.2
+pypdf==7.1.1
+bandit==1.9.4
+pip-audit==2.10.1
